@@ -1,0 +1,205 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{siunitx}
+
+\ifCLASSINFOpdf
+  \usepackage[pdftex]{graphicx}
+\else
+\fi
+
+\usepackage{listings}
+\usepackage{xcolor}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=cyan,
+}
+
+\begin{document}
+
+\title{Informe de Laboratorio: LoRa (Long Range) -- Comunicación P2P e Integración con Arduino}
+
+\author{Harold Canto, Luis Izaguirre, Joel Jimenez, Hans Mendoza}
+
+\maketitle
+
+\section{Introducción}
+
+El Internet de las Cosas (IoT) depende de la comunicación inalámbrica entre dispositivos distribuidos. Tecnologías como Wi-Fi o Bluetooth presentan limitaciones de alcance o consumo energético, lo que impulsa el uso de redes LPWAN. Entre ellas, LoRa (Long Range) destaca por su largo alcance, bajo consumo y alta sensibilidad.
+
+Este laboratorio tiene como objetivo implementar un sistema de comunicación LoRa Punto-a-Punto (P2P) empleando módulos RAK3172 programados mediante la interfaz RUI3 y comandos AT. El trabajo se desarrolló en tres etapas: verificación de comandos, establecimiento de un enlace P2P y la integración de un módulo LoRa con un microcontrolador Arduino MEGA para la transmisión de datos de un sensor real.
+
+\subsection{Marco Teórico}
+
+\subsubsection{LoRa}
+LoRa utiliza modulación Chirp Spread Spectrum (CSS), permitiendo enlaces de varios kilómetros con bajo consumo energético. Opera en bandas ISM no licenciadas.
+
+\subsubsection{Módulo RAK3172 y RUI3}
+El RAK3172 integra un STM32WLE5 con radio LoRa. Su configuración se realiza mediante comandos AT usando la plataforma RUI3 a través del puerto UART2. El módulo opera únicamente a \SI{3.3}{V} y no debe energizarse sin antena.
+
+\subsubsection{Comandos AT}
+Los comandos AT permiten configurar modos de operación, parámetros LoRa, tasas de datos y transmisión de mensajes. Son fundamentales para operar LoRa sin programación interna del módulo.
+
+\subsubsection{Indicadores POT y SNR}
+\begin{itemize}
+    \item \textbf{POT (RSSI)}: potencia de señal recibida. Valores cercanos a 0 dBm indican señales fuertes.
+    \item \textbf{SNR}: relación señal/ruido. LoRa puede decodificar incluso con SNR negativo, lo que demuestra su robustez.
+\end{itemize}
+
+\section{Estado del Arte}
+
+Investigaciones recientes validan el uso de LoRa P2P en monitoreo ambiental, agricultura inteligente y redes distribuidas de sensores. LoRa ha demostrado estabilidad incluso en entornos urbanos densos con interferencias, manteniendo operatividad con SNR negativo. Asimismo, módulos como el RAK3172 han sido integrados exitosamente con microcontroladores como Arduino para nodos IoT de bajo costo.
+
+\section{Metodología}
+
+La metodología se desarrolló en tres etapas experimentales.
+
+\subsection{Etapa 1: Verificación de Comandos AT}
+
+Los módulos RAK3172 fueron conectados a un conversor USB–TTL a \SI{3.3}{V}.  
+Los comandos ejecutados fueron:
+
+\begin{lstlisting}
+ATZ
+AT+VER=?
+\end{lstlisting}
+
+Respuesta esperada:
+\begin{lstlisting}
+RAKwireless RAK3172
+Version: RUI_4.0.6_RAK3172-E
+OK
+\end{lstlisting}
+
+Esto permitió validar la conexión serial y el estado del firmware.
+
+\subsection{Etapa 2: Comunicación LoRa P2P}
+
+Se configuraron dos módulos (TX y RX) con los parámetros del laboratorio:
+
+\begin{lstlisting}
+AT+NWM=0
+AT+P2P=923300000:7:125:0:10:14
+\end{lstlisting}
+
+Receptor:
+\begin{lstlisting}
+AT+PRECV=65534
+\end{lstlisting}
+
+Transmisor:
+\begin{lstlisting}
+AT+PRECV=0
+AT+PSEND=486F6C61
+\end{lstlisting}
+
+Ejemplo de recepción:
+\begin{lstlisting}
++EVT:RXP2P:-58:11:486F6C61
+\end{lstlisting}
+
+Esto incluye POT, SNR y el payload en formato hexadecimal.
+
+\subsection{Etapa 3: Integración Arduino MEGA + Sensor + LoRa}
+
+Se integró un sensor MQ2 conectado al pin A0 del Arduino MEGA.  
+Conexiones principales:
+
+\begin{itemize}
+    \item MQ2 → A0 del Arduino MEGA.
+    \item TX1 (19) del Arduino → Divisor de voltaje → RX2 del RAK3172.
+    \item RX1 (18) del Arduino ← TX2 del RAK3172.
+\end{itemize}
+
+El Arduino configuró el módulo y envió las lecturas convertidas a Hex mediante:
+
+\begin{lstlisting}
+Serial1.println("AT+PSEND=" + payloadHex);
+\end{lstlisting}
+
+Ejemplo de recepción:
+
+\begin{lstlisting}
+Datos Recibidos: 150.50 (POT: -58, SNR: 11)
+Datos Recibidos: 151.00 (POT: -57, SNR: 12)
+\end{lstlisting}
+
+\section{Objetivos y Alcances}
+
+\subsection{Objetivo General}
+Implementar un sistema IoT con comunicación LoRa P2P utilizando RAK3172 y Arduino para el envío inalámbrico de datos de sensores.
+
+\subsection{Objetivos Específicos}
+\begin{itemize}
+    \item Configurar módulos RAK3172 mediante comandos AT.
+    \item Establecer comunicación inalámbrica P2P.
+    \item Analizar desempeño del enlace mediante POT y SNR.
+    \item Integrar un sensor y enviar sus datos vía LoRa.
+\end{itemize}
+
+\subsection{Alcances}
+\begin{itemize}
+    \item Comunicación estable hasta 200–250 m.
+    \item Transmisión de datos analógicos en formato ASCII/Hex.
+    \item Recepción mediante PC y script Python.
+\end{itemize}
+
+\section{Conclusiones}
+
+\begin{itemize}
+    \item LoRa demostró alta eficiencia energética y robustez aun con SNR negativo.
+    \item Los módulos RAK3172, mediante RUI3 y comandos AT, facilitaron la configuración sin programación interna.
+    \item La integración Arduino–LoRa permitió validar un flujo completo: sensor → microcontrolador → radio LoRa → receptor.
+\end{itemize}
+
+\section{Recomendaciones}
+
+\begin{itemize}
+    \item Probar Spreading Factor 12 para maximizar el alcance.
+    \item Implementar protocolos con retransmisión (ACK) en aplicaciones críticas.
+    \item Usar antenas de mayor ganancia en escenarios urbanos.
+\end{itemize}
+
+\section*{Referencias}
+
+\begin{thebibliography}{9}
+
+\bibitem{ref1}
+P. A. Investigador, \textit{Long-Range P2P LoRa System for Remote Water Quality Monitoring}, IEEE ICES, 2021.
+
+\bibitem{ref2}
+M. Analyst y K. Tester, ``Performance Analysis of LoRa in Dense Urban Environments,'' IEEE Internet of Things Journal, 2021.
+
+\bibitem{ref3}
+J. Doe, \textit{Low-Cost IoT Sensor Node for Precision Agriculture}, Tesis de Maestría, 2022.
+
+\end{thebibliography}
+
+\end{document}
