@@ -1,5 +1,5 @@
 # Fdb version 4
-["pdflatex"] 1763179068.08844 "c:/LAB 4 LORA/Informe.tex" "Informe.pdf" "Informe" 1763179069.00444 0
+["pdflatex"] 1763241741.63644 "c:/LAB 4 LORA/Informe.tex" "Informe.pdf" "Informe" 1763241742.59186 0
   "C:/Users/User/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map" 1763174152 82507 a9eef8696c92627b87e9975edea03b2a ""
   "C:/Users/User/AppData/Local/MiKTeX/fonts/pk/ljfour/jknappen/ec/dpi600/tcrm1000.pk" 1763175817 11548 47b270713ac3704e5a39cfaa863287cd ""
   "C:/Users/User/AppData/Local/MiKTeX/miktex/data/le/pdftex/pdflatex.fmt" 1761410811 13321139 2175a6a43c2cf9aac9e0b69db8c39803 ""
@@ -15,8 +15,15 @@
   "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/times/ptmri7t.tfm" 1136790254 2288 f478fc8fed18759effb59f3dad7f3084 ""
   "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/tfm/adobe/times/ptmri8r.tfm" 1136790254 4640 532ca3305aad10cc01d769f3f91f1029 ""
   "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/tfm/jknappen/ec/tcrm1000.tfm" 993062508 1436 c7f957a372ef2fbe93c0982f96625e12 ""
+  "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmmi6.tfm" 1136765053 1512 f21f83efb36853c0b70002322c1ab3ad ""
+  "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmmi8.tfm" 1136765053 1520 eccf95517727cb11801f4f1aee3a21b4 ""
+  "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmr6.tfm" 1136765053 1300 b62933e007d01cfd073f79b963c01526 ""
+  "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmr8.tfm" 1136765053 1292 21c1c5bfeaebccffdb478fd231a0997d ""
+  "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmsy6.tfm" 1136765053 1116 933a60c408fc0a863a92debe84b2d294 ""
+  "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/tfm/public/cm/cmsy8.tfm" 1136765053 1120 8b7d695260f3cff42e636090a8002094 ""
   "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb" 1247596667 36299 5f9df58c2139e7edcf37c8fca4bd384d ""
   "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb" 1247596667 35752 024fb6c41858982481f6968b5fc26508 ""
+  "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb" 1247596667 32726 39f0f9e62e84beb801509898a605dbd5 ""
   "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb" 1247596666 32716 08e384dc442464e7285e891af9f45947 ""
   "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/type1/urw/courier/ucrr8a.pfb" 1136846148 45758 19968a0990191524e34e1994d4a31cb6 ""
   "C:/Users/User/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb" 1136871348 44729 fea0975e20ec51c992338362f05f1146 ""
@@ -78,10 +85,10 @@
   "C:/Users/User/AppData/Local/Programs/MiKTeX/tex/latex/translations/translations.sty" 1644048522 44247 2188b95d0ee74e31eca4d316263c58a7 ""
   "C:/Users/User/AppData/Local/Programs/MiKTeX/tex/latex/url/url.sty" 1388490452 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "C:/Users/User/AppData/Local/Programs/MiKTeX/tex/latex/xcolor/xcolor.sty" 1729265222 55384 b454dec21c2d9f45ec0b793f0995b992 ""
-  "Informe.aux" 1763179068 2540 6af2bfef22cf008ff1e9f05b8818fcb9 "pdflatex"
-  "Informe.out" 1763179068 2720 ce3f0f0f3563f1d0bba993936c64b64d "pdflatex"
-  "Informe.tex" 1763179066 6768 d3632b7630d416cdacb052d15b66718b ""
-  "c:/LAB 4 LORA/Informe.tex" 1763179066 6768 d3632b7630d416cdacb052d15b66718b ""
+  "Informe.aux" 1763241742 3274 0f423ac23c2419dd6974d5f1cffe4f55 "pdflatex"
+  "Informe.out" 1763241742 3841 85ebba9f5265c7775f14364cb1eb52a9 "pdflatex"
+  "Informe.tex" 1763241741 16273 1d40821fa4df4eda7414555e98458c60 ""
+  "c:/LAB 4 LORA/Informe.tex" 1763241741 16273 1d40821fa4df4eda7414555e98458c60 ""
   (generated)
   "Informe.aux"
   "Informe.log"

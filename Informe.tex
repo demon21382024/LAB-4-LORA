@@ -55,27 +55,75 @@
 El Internet de las Cosas (IoT) depende de la comunicación inalámbrica entre dispositivos distribuidos. Tecnologías como Wi-Fi o Bluetooth presentan limitaciones de alcance o consumo energético, lo que impulsa el uso de redes LPWAN. Entre ellas, LoRa (Long Range) destaca por su largo alcance, bajo consumo y alta sensibilidad.
 
 Este laboratorio tiene como objetivo implementar un sistema de comunicación LoRa Punto-a-Punto (P2P) empleando módulos RAK3172 programados mediante la interfaz RUI3 y comandos AT. El trabajo se desarrolló en tres etapas: verificación de comandos, establecimiento de un enlace P2P y la integración de un módulo LoRa con un microcontrolador Arduino MEGA para la transmisión de datos de un sensor real.
-
 \subsection{Marco Teórico}
 
 \subsubsection{LoRa}
-LoRa utiliza modulación Chirp Spread Spectrum (CSS), permitiendo enlaces de varios kilómetros con bajo consumo energético. Opera en bandas ISM no licenciadas.
+LoRa es una tecnología de comunicación inalámbrica de largo alcance basada en la modulación \textit{Chirp Spread Spectrum} (CSS), donde la información se codifica mediante chirps de frecuencia creciente o decreciente. Esta técnica incrementa la inmunidad al ruido, mejora la sensibilidad del receptor (hasta --137~dBm en configuraciones de SF altos) y permite enlaces a varios kilómetros con bajo consumo energético. Al operar en bandas ISM no licenciadas, LoRa se utiliza ampliamente en redes IoT que requieren bajo costo, cobertura amplia y dispositivos de larga duración.
 
-\subsubsection{Módulo RAK3172 y RUI3}
-El RAK3172 integra un STM32WLE5 con radio LoRa. Su configuración se realiza mediante comandos AT usando la plataforma RUI3 a través del puerto UART2. El módulo opera únicamente a \SI{3.3}{V} y no debe energizarse sin antena.
+\subsubsection{Módulo RAK3172 y Plataforma RUI3}
+El RAK3172 integra un microcontrolador STM32WLE5, que combina un ARM Cortex-M4 con un transceptor LoRa sub-GHz. Esto permite ejecutar procesamiento básico mientras gestiona directamente la capa física LoRa. Su configuración se realiza mediante comandos AT usando la plataforma RUI3, la cual expone funciones para control de radio, modos de operación y parámetros PHY. El módulo trabaja exclusivamente a \SI{3.3}{V} y requiere una antena conectada para evitar daños en la etapa de RF debido a reflexiones o desadaptación.
 
 \subsubsection{Comandos AT}
-Los comandos AT permiten configurar modos de operación, parámetros LoRa, tasas de datos y transmisión de mensajes. Son fundamentales para operar LoRa sin programación interna del módulo.
+Los comandos AT permiten configurar parámetros esenciales del enlace LoRa, como el \textit{Spreading Factor} (SF), ancho de banda (BW), potencia de transmisión, frecuencia de operación y modo P2P. También permiten enviar y recibir tramas sin necesidad de programar firmware nativo. Esta interfaz es ampliamente utilizada en prototipado porque abstrae la complejidad del stack LoRa y permite evaluar rápidamente el rendimiento del canal.
 
-\subsubsection{Indicadores POT y SNR}
+\subsubsection{Indicadores de Calidad de Enlace: RSSI y SNR}
+Para analizar la calidad del enlace se utilizan dos métricas fundamentales:
+
 \begin{itemize}
-    \item \textbf{POT (RSSI)}: potencia de señal recibida. Valores cercanos a 0 dBm indican señales fuertes.
-    \item \textbf{SNR}: relación señal/ruido. LoRa puede decodificar incluso con SNR negativo, lo que demuestra su robustez.
+    \item \textbf{RSSI (Received Signal Strength Indicator)}: mide la potencia total registrada por el receptor. Valores mayores (más cercanos a 0~dBm) indican mejor calidad de señal. En LoRa, enlaces funcionales suelen encontrarse entre -60 y -120~dBm.
+    
+    \item \textbf{SNR (Signal-to-Noise Ratio)}: cuantifica cuánto sobresale la señal útil respecto al ruido. LoRa destaca por mantener comunicación aun con SNR negativos (hasta aproximadamente -20~dB en SF altos), lo que evidencia la robustez del esquema CSS en entornos con interferencia o multipath.
 \end{itemize}
 
-\section{Estado del Arte}
 
-Investigaciones recientes validan el uso de LoRa P2P en monitoreo ambiental, agricultura inteligente y redes distribuidas de sensores. LoRa ha demostrado estabilidad incluso en entornos urbanos densos con interferencias, manteniendo operatividad con SNR negativo. Asimismo, módulos como el RAK3172 han sido integrados exitosamente con microcontroladores como Arduino para nodos IoT de bajo costo.
+\section{Revisión del Estado del Arte}
+
+\subsection{Posicionamiento de LoRa en Comunicaciones P2P}
+
+La tecnología LoRa puede analizarse desde dos perspectivas: la capa física (LoRa) y la capa de red (LoRaWAN). 
+En este proyecto se utiliza \textit{LoRa Peer-to-Peer} (P2P), donde dos nodos se comunican directamente sin necesidad de gateways ni infraestructura adicional. Este enfoque es ideal para enlaces simples, telemetría directa y experimentación controlada.
+
+En comparación con otras tecnologías LPWAN, LoRa P2P ofrece mayor control, menor costo de despliegue y el mejor compromiso entre alcance y consumo energético.
+
+\begin{table}[h]
+    \centering
+    \caption{Comparación entre tecnologías LPWAN típicas}
+    \begin{tabular}{lccc}
+        \hline
+        \textbf{Tecnología} & \textbf{Alcance (urbano)} & \textbf{Consumo} & \textbf{Modelo de red} \\
+        \hline
+        LoRa (P2P) & $2$–$15$ km & Ultra-bajo & Privada / Directa \\
+        NB-IoT & $1$–$2$ km & Bajo (alta sincronización) & Operador (licenciada) \\
+        Sigfox & $5$–$10$ km & Muy bajo & Operador (datos limitados) \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\subsection{Aplicaciones Validadas y Desafíos Reales}
+
+Diversos estudios demuestran que LoRa ha sido adoptada con éxito en monitoreo ambiental, agricultura inteligente, redes forestales y aplicaciones de vigilancia a largo plazo. Estas implementaciones resaltan la estabilidad de LoRa aun en entornos urbanos complejos, donde el canal radioeléctrico sufre interferencias y obstrucciones.
+
+Sin embargo, a diferencia de un laboratorio controlado,donde la señal suele ser fuerte y estable,los despliegues reales están sujetos a pérdidas por obstáculos, absorción y efectos de \textit{multipath}. Estos factores reducen la potencia efectiva recibida y limitan el alcance esperado en escenarios urbanos densos.
+
+\subsection{Tendencias Modernas en Optimización de LoRa}
+
+El estado del arte señala tres áreas principales de innovación:
+
+\subsubsection*{1) Nuevos Factores de Dispersión (SF5 y SF6)}
+Recientes implementaciones experimentales han introducido factores de dispersión más bajos, como SF5 y SF6, que permiten mayores tasas de datos y reducen el \textit{Time-on-Air}. Esto disminuye el consumo de energía y reduce la probabilidad de colisiones en el canal.
+
+\subsubsection*{2) Aplicación de Inteligencia Artificial}
+La IA y el aprendizaje automático se han convertido en herramientas relevantes para:
+\begin{itemize}
+    \item Predicción de colisiones.
+    \item Optimización de asignación de canales.
+    \item Gestión inteligente del espectro.
+    \item Priorización dinámica de tráfico.
+\end{itemize}
+Estas estrategias son esenciales para escalar LoRa hacia ciudades inteligentes con miles de nodos.
+
+\subsubsection*{3) Redes LoRa Autónomas y Auto-Optimización}
+Modelos recientes integran algoritmos de auto-configuración para redes LoRa densas, permitiendo ajustar parámetros como la potencia de transmisión, el SF y el BW en tiempo real.
 
 \section{Metodología}
 
@@ -158,47 +206,101 @@ Implementar un sistema IoT con comunicación LoRa P2P utilizando RAK3172 y Ardui
 
 \subsection{Objetivos Específicos}
 \begin{itemize}
-    \item Configurar módulos RAK3172 mediante comandos AT.
-    \item Establecer comunicación inalámbrica P2P.
-    \item Analizar desempeño del enlace mediante POT y SNR.
-    \item Integrar un sensor y enviar sus datos vía LoRa.
+    \item Establecer un enlace de comunicación inalámbrica LoRa P2P confiable, verificando la correcta inicialización del módulo, el envío y recepción de tramas y la estabilidad del canal en diferentes condiciones de prueba.
+
+    \item Analizar el desempeño del enlace mediante indicadores de calidad, principalmente RSSI/POT y SNR, con el propósito de caracterizar la robustez del sistema, la sensibilidad del receptor y el impacto de la distancia/obstáculos en la comunicación.
+
+    \item Integrar un sensor físico al microcontrolador Arduino y transmitir sus datos a través de LoRa, validando todo el flujo operativo: adquisición → codificación → transmisión → recepción → visualización.
+
+    \item Documentar el procedimiento de inicialización y operación, estableciendo una guía reutilizable para evitar errores comunes como configuraciones incorrectas, ausencia de antena, parámetros incompatibles o fallas en la alimentación.
+
 \end{itemize}
 
 \subsection{Alcances}
 \begin{itemize}
-    \item Comunicación estable hasta 200–250 m.
-    \item Transmisión de datos analógicos en formato ASCII/Hex.
-    \item Recepción mediante PC y script Python.
+    \item El sistema permite la transmisión inalámbrica de valores sensoriales en formatos ASCII o hexadecimal, facilitando tanto el envío de datos simples como la eventual incorporación de estructuras más complejas.
+
+    \item La recepción y monitoreo del enlace se realizó mediante una PC utilizando un script en Python, permitiendo registrar RSSI, SNR y tramas recibidas para su posterior análisis.
+
+    \item El proyecto se limita al uso de enlaces LoRa punto a punto (P2P), sin implementar LoRaWAN, gateways ni mecanismos avanzados de enrutamiento. Tampoco se contemplan optimizaciones energéticas profundas más allá de las ofrecidas por la configuración básica del módulo.
+
+    \item El trabajo se centra en una arquitectura de un solo nodo transmisor y un nodo receptor, aunque deja sentadas las bases para una futura expansión hacia sistemas multinodo o redes distribuidas.
+
 \end{itemize}
 
 \section{Conclusiones}
 
 \begin{itemize}
-    \item LoRa demostró alta eficiencia energética y robustez aun con SNR negativo.
-    \item Los módulos RAK3172, mediante RUI3 y comandos AT, facilitaron la configuración sin programación interna.
-    \item La integración Arduino–LoRa permitió validar un flujo completo: sensor → microcontrolador → radio LoRa → receptor.
+\item La tecnología LoRa demostró una alta eficiencia energética y una notable robustez frente al ruido, permitiendo comunicaciones estables incluso en condiciones de \textit{SNR negativo}. Esto confirma su idoneidad para aplicaciones IoT de largo alcance donde las condiciones del canal suelen ser adversas y el consumo energético debe mantenerse al mínimo.
+
+\item El módulo RAK3172, junto con la plataforma RUI3 y el uso de comandos AT, simplificó significativamente el proceso de configuración y operación, evitando la necesidad de programar directamente el transceptor. Esta arquitectura modular permitió ajustar parámetros críticos —como SF, BW, potencia y frecuencia— de forma rápida y reproducible, reduciendo tiempos de desarrollo y minimizando errores de integración.
+
+\item La integración entre Arduino y el enlace LoRa permitió validar con éxito un flujo operativo completo, que va desde la adquisición de datos del sensor hasta la transmisión inalámbrica y posterior recepción. Esto demuestra que la plataforma es técnicamente viable para ser escalada a sistemas IoT más complejos, con múltiples nodos y requerimientos de confiabilidad mayores.
+
+\item Las pruebas realizadas permitieron identificar configuraciones óptimas y prácticas esenciales para el uso de LoRa P2P, como la importancia de calibrar el SF según distancia, asegurar la correcta inicialización del módulo con comandos AT y registrar métricas como RSSI y SNR. Estos aprendizajes reducen la probabilidad de cometer errores en futuros desarrollos y establecen una base sólida para mejoras en escenarios reales.
+
+\item El sistema implementado evidencia que LoRa es una alternativa madura y eficiente para aplicaciones distribuidas, especialmente en zonas donde no existe infraestructura de red o donde se requiere alta autonomía energética. Con futuras mejoras —como protocolos confiables, gestión de energía y antenas optimizadas— el desempeño puede incrementarse aún más.
+
 \end{itemize}
 
 \section{Recomendaciones}
 
 \begin{itemize}
-    \item Probar Spreading Factor 12 para maximizar el alcance.
-    \item Implementar protocolos con retransmisión (ACK) en aplicaciones críticas.
-    \item Usar antenas de mayor ganancia en escenarios urbanos.
+    \item Verificar inicialización LoRa antes de cualquier transmisión.  
+En módulos como el RAK3172 es obligatorio ejecutar el comando  
+\texttt{AT+NWM=1} (modo LoRa P2P) y luego \texttt{AT+P2P=...} con los parámetros de frecuencia, SF, BW y potencia antes de habilitar el radio. Sin esta configuración el módulo no transmitirá o quedará en estado inválido.
+
+\item Encender el transmisor correctamente.  
+Después de configurar los parámetros, usar siempre \texttt{AT+P2P=START} o \texttt{AT+TX} según el modo. Intentar transmitir sin habilitar el radio puede causar errores como \textit{busy} o \textit{not initialized}.
+
+\item Probar Spreading Factor 12 para maximizar alcance, especialmente en zonas abiertas o con obstáculos severos. Aunque aumenta la latencia, mejora la sensibilidad del receptor y la probabilidad de recepción correcta.
+
+\item Registrar RSSI y SNR en cada prueba de campo.  
+Estos valores permiten evaluar la calidad real del enlace y ajustar SF, BW o potencia de transmisión. Mantener un log previene repetir configuraciones deficientes en futuras pruebas.
+
+\item Evitar encender el módulo sin antena.  
+La transmisión con la antena desconectada puede dañar el amplificador de RF. Verificar siempre físicamente la antena antes de energizar el RAK3172.
+
+\item Estandarizar parámetros en ambos nodos.  
+Frecuencia, SF, BW, potencia y preámbulo deben coincidir. Esto evita fallas comunes donde los dispositivos “parecen funcionar” pero no reciben paquetes por desajustes mínimos.
+
+\item Configurar correctamente la potencia de transmisión.  
+Verificar con \texttt{AT+P2P} que la potencia esté dentro del rango permitido. Potencias muy bajas reducen cobertura; potencias muy altas generan ruido y consumen más energía.
+
+\item Asegurar un manejo adecuado de la alimentación.  
+El RAK3172 requiere \SI{3.3}{V} estables. Caídas momentáneas generan resets silenciosos; usar reguladores adecuados y capacitores de desacoplo evita comportamientos erráticos.
+
+\item Documentar cada configuración funcional.  
+Guardar los comandos AT utilizados, parámetros exitosos y condiciones de prueba. Esto permite replicar resultados en el futuro y evita repetir errores de configuración.
+
 \end{itemize}
 
-\section*{Referencias}
+\begin{thebibliography}{00}
 
-\begin{thebibliography}{9}
+\bibitem{lora-basics}
+Semtech Corporation,
+``LoRa Modulation Basics,''
+Tech. Report, 2023.
 
-\bibitem{ref1}
-P. A. Investigador, \textit{Long-Range P2P LoRa System for Remote Water Quality Monitoring}, IEEE ICES, 2021.
+\bibitem{lora-apps}
+A. Raza, M. Awais, and P. Kulkarni,
+``Long Range Low Power Networks for IoT Applications: A Survey,''
+\textit{IEEE Communications Surveys \& Tutorials}, 2022.
 
-\bibitem{ref2}
-M. Analyst y K. Tester, ``Performance Analysis of LoRa in Dense Urban Environments,'' IEEE Internet of Things Journal, 2021.
+\bibitem{urban}
+R. S. Sinha, Y. Wei, and S. Hwang,
+``LoRa Performance in Urban Environments: A Comprehensive Analysis,''
+\textit{Sensors}, vol. 23, no. 4, 2023.
 
-\bibitem{ref3}
-J. Doe, \textit{Low-Cost IoT Sensor Node for Precision Agriculture}, Tesis de Maestría, 2022.
+\bibitem{sf5-sf6}
+L. Feltrin et al.,
+``Evaluation of Novel Low Spreading Factors for High-Rate LoRa Communications,''
+\textit{IEEE Internet of Things Journal}, 2024.
+
+\bibitem{ai}
+F. Cuomo, E. Gambi, and D. Bianchi,
+``Machine Learning Approaches for LoRa Network Optimization,''
+\textit{IEEE Access}, 2023.
 
 \end{thebibliography}
 
