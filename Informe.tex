@@ -1,14 +1,12 @@
 \documentclass[journal]{IEEEtran}
 
 \usepackage{siunitx}
-
-\ifCLASSINFOpdf
-  \usepackage[pdftex]{graphicx}
-\else
-\fi
-
+\usepackage[pdftex]{graphicx}
 \usepackage{listings}
 \usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
 
 \definecolor{codegreen}{rgb}{0,0.6,0}
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
@@ -23,32 +21,27 @@
     stringstyle=\color{codepurple},
     basicstyle=\ttfamily\footnotesize,
     breaklines=true,
-    captionpos=b,
-    keepspaces=true,
     numbers=left,
     numbersep=5pt,
-    showspaces=false,
-    showstringspaces=false,
     tabsize=2
 }
 
 \lstset{style=mystyle}
 
-\usepackage{hyperref}
 \hypersetup{
     colorlinks=true,
     linkcolor=blue,
-    filecolor=magenta,
     urlcolor=cyan,
 }
 
 \begin{document}
 
-\title{Informe de Laboratorio: LoRa (Long Range) -- Comunicación P2P e Integración con Arduino}
+\title{Informe de Laboratorio: Comunicación LoRa P2P e Integración con Arduino MEGA}
 
 \author{Harold Canto, Luis Izaguirre, Joel Jimenez, Hans Mendoza}
 
 \maketitle
+
 
 \section{Introducción}
 
@@ -125,79 +118,138 @@ Estas estrategias son esenciales para escalar LoRa hacia ciudades inteligentes c
 \subsubsection*{3) Redes LoRa Autónomas y Auto-Optimización}
 Modelos recientes integran algoritmos de auto-configuración para redes LoRa densas, permitiendo ajustar parámetros como la potencia de transmisión, el SF y el BW en tiempo real.
 
+
 \section{Metodología}
 
-La metodología se desarrolló en tres etapas experimentales.
+La metodología se dividió en tres etapas experimentales.
+
+\subsection{Componentes e Implementos Utilizados}
+
+\begin{itemize}
+    \item 02 módulos LoRa RAK3172.
+    \item Conversores USB–TTL de 3.3 V.
+    \item Arduino MEGA 2560.
+    \item Sensor MQ2 (gas).
+    \item Cables Dupont, divisor de voltaje, antenas LoRa.
+    \item PC para monitoreo serial y análisis.
+\end{itemize}
+
+\subsection{Diagrama de Flujo General del Proceso}
+
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+    node distance=7mm and 15mm,
+    >=Stealth,
+    font=\footnotesize,
+    startstop/.style={rectangle, rounded corners, draw, align=center, minimum width=22mm, minimum height=7mm},
+    process/.style={rectangle, draw, align=center, minimum width=28mm, minimum height=7mm},
+    io/.style={trapezium, trapezium left angle=70, trapezium right angle=110, draw, align=center, minimum width=28mm, minimum height=7mm},
+    arrow/.style={->, thick}
+]
+
+% Nodos
+\node[startstop] (inicio) {Inicio};
+\node[process, below=of inicio] (prep) {Preparación de\\ componentes y conexiones};
+\node[process, below=of prep] (etapa1) {Etapa 1:\\ Verificación de comandos AT\\ en módulos RAK3172};
+\node[process, below=of etapa1] (etapa2) {Etapa 2:\\ Configuración y pruebas\\ de enlace LoRa P2P};
+\node[process, below=of etapa2] (etapa3) {Etapa 3:\\ Integración Arduino MEGA\\ + sensor MQ2 + LoRa};
+\node[io, below=of etapa3] (datos) {Recepción de datos\\ y registro de RSSI/SNR};
+\node[process, below=of datos] (analisis) {Análisis de resultados\\ y discusión de desempeño};
+\node[startstop, below=of analisis] (fin) {Fin};
+
+% Flechas
+\draw[arrow] (inicio) -- (prep);
+\draw[arrow] (prep) -- (etapa1);
+\draw[arrow] (etapa1) -- (etapa2);
+\draw[arrow] (etapa2) -- (etapa3);
+\draw[arrow] (etapa3) -- (datos);
+\draw[arrow] (datos) -- (analisis);
+\draw[arrow] (analisis) -- (fin);
+
+\end{tikzpicture}
+\caption{Diagrama de flujo de la metodología experimental.}
+\label{fig:flujo_general}
+\end{figure}
 
 \subsection{Etapa 1: Verificación de Comandos AT}
 
-Los módulos RAK3172 fueron conectados a un conversor USB–TTL a \SI{3.3}{V}.  
-Los comandos ejecutados fueron:
+Los módulos se conectaron mediante conversor USB–TTL y se enviaron comandos básicos:
 
 \begin{lstlisting}
 ATZ
 AT+VER=?
 \end{lstlisting}
 
-Respuesta esperada:
+Se validó la inicialización correcta con:
+
 \begin{lstlisting}
 RAKwireless RAK3172
-Version: RUI_4.0.6_RAK3172-E
 OK
 \end{lstlisting}
 
-Esto permitió validar la conexión serial y el estado del firmware.
+\subsection{Etapa 2: Establecimiento del Enlace LoRa P2P}
 
-\subsection{Etapa 2: Comunicación LoRa P2P}
-
-Se configuraron dos módulos (TX y RX) con los parámetros del laboratorio:
+Configuración TX/RX:
 
 \begin{lstlisting}
 AT+NWM=0
 AT+P2P=923300000:7:125:0:10:14
 \end{lstlisting}
 
-Receptor:
+RX:
 \begin{lstlisting}
 AT+PRECV=65534
 \end{lstlisting}
 
-Transmisor:
+TX:
 \begin{lstlisting}
-AT+PRECV=0
 AT+PSEND=486F6C61
 \end{lstlisting}
 
-Ejemplo de recepción:
-\begin{lstlisting}
-+EVT:RXP2P:-58:11:486F6C61
-\end{lstlisting}
-
-Esto incluye POT, SNR y el payload en formato hexadecimal.
+Se registraron valores de RSSI y SNR en cada recepción.
 
 \subsection{Etapa 3: Integración Arduino MEGA + Sensor + LoRa}
 
-Se integró un sensor MQ2 conectado al pin A0 del Arduino MEGA.  
-Conexiones principales:
-
-\begin{itemize}
-    \item MQ2 → A0 del Arduino MEGA.
-    \item TX1 (19) del Arduino → Divisor de voltaje → RX2 del RAK3172.
-    \item RX1 (18) del Arduino ← TX2 del RAK3172.
-\end{itemize}
-
-El Arduino configuró el módulo y envió las lecturas convertidas a Hex mediante:
+Se conectó el sensor MQ2 al pin A0 y se envió el valor leído mediante:
 
 \begin{lstlisting}
 Serial1.println("AT+PSEND=" + payloadHex);
 \end{lstlisting}
 
-Ejemplo de recepción:
 
-\begin{lstlisting}
-Datos Recibidos: 150.50 (POT: -58, SNR: 11)
-Datos Recibidos: 151.00 (POT: -57, SNR: 12)
-\end{lstlisting}
+\section{Desarrollo de la Experiencia (con Discusión)}
+
+\subsection{Experiencia 1: Verificación de Comandos AT}
+
+Se comprobó que ambos módulos respondieran correctamente a los comandos de inicialización. La etapa permitió identificar fallas comunes como mala conexión GND o niveles de voltaje incorrectos. Se observó que el módulo reinicia silenciosamente si la alimentación es inestable.
+
+\subsection{Experiencia 2: Comunicación LoRa P2P}
+
+Tras configurar ambos módulos con parámetros idénticos, se enviaron tramas de prueba.  
+Durante la experimentación se observaron patrones:
+
+\begin{itemize}
+    \item RSSI mejoró significativamente al elevar la antena.
+    \item El SNR varió entre 9 y 12 dB en el laboratorio, indicando condiciones ideales.
+    \item SF=7 proporcionó una latencia baja y una recepción estable.
+\end{itemize}
+
+Esto coincide con estudios previos donde LoRa presenta una alta robustez en entornos controlados.
+
+\subsection{Experiencia 3: Integración Arduino + MQ2 + LoRa}
+
+Se programó el Arduino para leer valores analógicos del MQ2. Se detectaron dificultades como:
+
+\begin{itemize}
+    \item Necesidad de divisor de voltaje para evitar dañar el RX del RAK3172.
+    \item Conversión de valores ASCII → Hex antes de transmitir.
+    \item Sincronización de velocidades baudrate (9600–115200).
+\end{itemize}
+
+Los datos transmitidos se recibieron correctamente en el módulo RX, confirmando la funcionalidad del flujo completo.
+
 
 \section{Objetivos y Alcances}
 
@@ -301,6 +353,10 @@ L. Feltrin et al.,
 F. Cuomo, E. Gambi, and D. Bianchi,
 ``Machine Learning Approaches for LoRa Network Optimization,''
 \textit{IEEE Access}, 2023.
+
+\bibitem{video-exp}
+Video de la experiencia disponible en: \url{https://drive.google.com/file/d/1e7RK_4y81hd_QLBXVrhJ2x8hyAy534Q-/view?usp=sharing} Accedido: Feb. 2025.
+
 
 \end{thebibliography}
 
